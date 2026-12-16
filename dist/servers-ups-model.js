@@ -1,6 +1,8 @@
 const entity = (name, label, domain = "sensor", helper) => ({
   name, label, helper, selector: { entity: { filter: [{ domain }] } },
 });
+const temperatureEntity = (name, label) => entity(name, label, ["sensor", "input_number", "number"],
+  "Select a temperature sensor or a number helper. A blank unit is treated as °C.");
 const text = (name, label) => ({ name, label, selector: { text: {} } });
 const checkbox = (name, label) => ({ name, label, selector: { boolean: {} } });
 const defaults = {
@@ -19,11 +21,11 @@ export const schema = [
   ...serverIds.map((id, index) => section(id, `Server ${index + 1}`, [
     text(`${id}_name`, "Display name"),
     entity(`${id}_cpu`, "CPU usage"),
-    entity(`${id}_temperature`, "CPU temperature"),
+    temperatureEntity(`${id}_temperature`, "CPU temperature"),
     entity(`${id}_on`, "Power state (optional)", ["binary_sensor", "switch", "input_boolean"], "Leave blank to show this server as on."),
   ])),
   section("ups", "Cupboard and UPS", [
-    entity("cupboard_temperature", "Cupboard temperature"),
+    temperatureEntity("cupboard_temperature", "Cupboard temperature"),
     entity("solar_power", "Solar input power"),
     entity("grid_power", "Grid input power"),
     entity("battery_soc", "Battery charge percentage"),
@@ -93,7 +95,9 @@ export function percentage(entity) {
 
 export function temperature(entity) {
   const value = numeric(entity?.state);
-  const unit = entity?.attributes?.unit_of_measurement || "°C";
+  const reportedUnit = entity?.attributes?.unit_of_measurement;
+  const normalizedUnit = typeof reportedUnit === "string" ? reportedUnit.trim().toUpperCase() : "";
+  const unit = normalizedUnit === "C" || !normalizedUnit ? "°C" : normalizedUnit === "F" ? "°F" : normalizedUnit;
   if (value === null) return { value: null, celsius: null, unit };
   if (unit === "°C") return { value, celsius: value, unit };
   if (unit === "°F") return { value, celsius: (value - 32) * 5 / 9, unit };

@@ -2,7 +2,7 @@ import { styles } from "./servers-ups-styles.js";
 import {
   configWithDefaults, currentSettings, entityKeys, equalNumbers, fieldByName, level, numberFormat,
   numeric, percentage, powerReading, schema, serverIds, stepCurrent, switchState, temperature, watts,
-} from "./servers-ups-model.js";
+} from "./servers-ups-model.js?v=1.0.1";
 
 const tag = "servers-ups-card";
 const artwork = new URL("./server-cupboard.webp", import.meta.url).href;

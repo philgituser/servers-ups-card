@@ -17,7 +17,7 @@ If you previously installed from the ZIP, remove the old `/local/servers-ups-car
 ## Manual installation
 
 1. Copy the contents of `dist/` into Home Assistant's `/config/www/servers-ups-card/`. If you have `servers-ups-card.zip`, extract its `servers-ups-card` folder into `/config/www/`. Restart Home Assistant if you just created `www`. [Serving local files](https://contributors.home-assistant.io/frontend/custom-ui/resources/#serve-the-file)
-2. In **Settings → Dashboards → ⋮ → Resources**, add `/local/servers-ups-card/servers-ups-card.js?v=1` as a **JavaScript module** and refresh. If Resources is hidden, enable **Advanced mode** in your profile. [Dashboard resources](https://contributors.home-assistant.io/frontend/custom-ui/resources/#register-it)
+2. In **Settings → Dashboards → ⋮ → Resources**, add `/local/servers-ups-card/servers-ups-card.js?v=1.0.1` as a **JavaScript module** and refresh. If Resources is hidden, enable **Advanced mode** in your profile. [Dashboard resources](https://contributors.home-assistant.io/frontend/custom-ui/resources/#register-it)
 
 ## Add the card
 
@@ -31,6 +31,8 @@ Edit the dashboard, choose **Add card → By card**, and search for **Servers & 
 | Cupboard and UPS | Cupboard temperature, solar and grid input power, battery charge percentage, and a signed battery power sensor. Enable the negative charging option if your sensor reports charging as negative. Live power accepts W, kW, or MW. |
 | UPS controls | Select the existing grid connection switch, AC input current limit, and off-peak charging switch. Each control is available once its entity reports a usable state. |
 | Reading colours | Set the amber and red thresholds. By default CPU usage changes at 70% and 90%, CPU temperature at 70°C and 85°C, and cupboard temperature at 32°C and 40°C. Thresholds use Celsius even when the entity displays Fahrenheit. |
+
+CPU and cupboard temperatures accept existing `sensor`, `input_number`, and `number` entities. A helper with no unit is read as Celsius. A helper containing Fahrenheit readings should have a `°F` unit. [Home Assistant number helpers](https://www.home-assistant.io/integrations/input_number/)
 
 **Disconnect Grid** uses your grid connection entity. By default, `on` means connected. Enable **Grid switch on means disconnected** if the entity is a disconnect switch. The button changes to **Reconnect Grid** when the entity indicates disconnected.
 

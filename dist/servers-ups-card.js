@@ -2,7 +2,7 @@ import { styles } from "./servers-ups-styles.js";
 import {
   configWithDefaults, currentSettings, entityKeys, equalNumbers, fieldByName, level, numberFormat,
   numeric, percentage, powerReading, schema, serverIds, stepCurrent, switchState, temperature, watts,
-} from "./servers-ups-model.js?v=1.0.1";
+} from "./servers-ups-model.js?v=1.0.2";
 
 const tag = "servers-ups-card";
 const artwork = new URL("./server-cupboard.webp", import.meta.url).href;
@@ -271,6 +271,8 @@ class ServersUpsCard extends HTMLElement {
     const grid = switchState(this.#state.grid_switch);
     const connected = grid === null ? null : grid !== !!this.#config.grid_switch_inverted;
     const offpeak = switchState(this.#state.offpeak_switch);
+    const scheduled = this.#config.offpeak_switch?.startsWith("automation.");
+    const [offpeakOff, offpeakOn] = scheduled ? ["Disabled", "Enabled"] : ["Off", "On"];
     const current = currentSettings(this.#state.grid_current);
     const connectedState = connected === null ? "Unavailable" : connected ? "Connected" : "Disconnected";
 
@@ -278,7 +280,7 @@ class ServersUpsCard extends HTMLElement {
     this.#controls.grid_switch.button.classList.toggle("disconnected", connected === false);
     this.#controls.grid_switch.icon.setAttribute("icon", connected === false ? "mdi:transmission-tower" : controls.grid_switch.icon);
     this.#renderControl("grid_current", controls.grid_current.title, current ? `${this.#format.fine.format(current.value)} A` : "Unavailable", !!current);
-    this.#renderControl("offpeak_switch", controls.offpeak_switch.title, offpeak === null ? "Unavailable" : offpeak ? "On" : "Off", offpeak !== null);
+    this.#renderControl("offpeak_switch", controls.offpeak_switch.title, offpeak === null ? "Unavailable" : offpeak ? offpeakOn : offpeakOff, offpeak !== null);
     this.#controls.offpeak_switch.button.setAttribute("aria-checked", String(offpeak === true));
     this.#syncDialog();
   }
@@ -312,7 +314,8 @@ class ServersUpsCard extends HTMLElement {
     }
     const on = switchState(this.#state[key]);
     if (on === null) return;
-    this.#perform(key, on ? "turn_off" : "turn_on", {}, on ? "off" : "on");
+    const data = on && this.#config[key]?.startsWith("automation.") ? { stop_actions: false } : {};
+    this.#perform(key, on ? "turn_off" : "turn_on", data, on ? "off" : "on");
   }
 
   #syncDialog() {

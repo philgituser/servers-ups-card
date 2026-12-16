@@ -36,7 +36,8 @@ export const schema = [
     entity("grid_switch", "Grid connection switch", ["switch", "input_boolean"], "Choose the switch or helper that controls AC input."),
     checkbox("grid_switch_inverted", "Grid switch on means disconnected"),
     entity("grid_current", "AC input current limit", ["number", "input_number"], "Choose the adjustable current limit in amps."),
-    entity("offpeak_switch", "Off-peak charging switch", ["switch", "input_boolean"]),
+    entity("offpeak_switch", "Off-peak charging automation or switch", ["automation", "switch", "input_boolean"],
+      "Select an automation to enable or disable its schedule."),
   ]),
   section("colours", "Reading colours", [
     threshold("cpu_warm", "CPU usage amber from", "%"),

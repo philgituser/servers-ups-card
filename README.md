@@ -1,6 +1,23 @@
 # Servers & UPS
 
-A tall Home Assistant dashboard card with two upright servers and a shared UPS. CPU usage and temperatures appear in the server faces. Solar sits above Grid on the left, and each line lights up when its sensor reports input. The UPS shows battery charge percentage and signed power as **Charging**, **Discharging**, or **Idle**.
+One Home Assistant dashboard resource provides two cards. **Servers & UPS** shows two servers, cupboard temperature, the UPS and its controls. **UPS Power Flow** is a compact, read-only view for a front page. Both show battery charge, charging or discharging watts, and independently lit solar and grid inputs.
+
+![UPS Power Flow showing solar and grid inputs with sample battery readings](docs/ups-power-flow.png)
+
+## Add UPS Power Flow to a front page
+
+After installing or updating **Servers & UPS**, refresh the dashboard. Choose **Add card → By card → UPS Power Flow** and select the four UPS sensors. Tap any measurement to open its entity details.
+
+To reuse your existing mappings, duplicate your full card and change the copy's type to `custom:ups-power-flow-card`. It reads only the four UPS sensors and the battery direction setting. If your battery reports a negative value while charging, enable **Negative battery power means charging**.
+
+```yaml
+type: custom:ups-power-flow-card
+solar_power: sensor.ups_solar_power
+grid_power: sensor.ups_grid_power
+battery_soc: sensor.ups_battery_soc
+battery_power: sensor.ups_battery_power
+battery_negative_charges: false
+```
 
 ## Install with HACS
 
@@ -17,9 +34,9 @@ If you previously installed from the ZIP, remove the old `/local/servers-ups-car
 ## Manual installation
 
 1. Copy the contents of `dist/` into Home Assistant's `/config/www/servers-ups-card/`. If you have `servers-ups-card.zip`, extract its `servers-ups-card` folder into `/config/www/`. Restart Home Assistant if you just created `www`. [Serving local files](https://contributors.home-assistant.io/frontend/custom-ui/resources/#serve-the-file)
-2. In **Settings → Dashboards → ⋮ → Resources**, add `/local/servers-ups-card/servers-ups-card.js?v=1.0.2` as a **JavaScript module** and refresh. If Resources is hidden, enable **Advanced mode** in your profile. [Dashboard resources](https://contributors.home-assistant.io/frontend/custom-ui/resources/#register-it)
+2. In **Settings → Dashboards → ⋮ → Resources**, add `/local/servers-ups-card/servers-ups-card.js?v=1.1.0` as a **JavaScript module** and refresh. If Resources is hidden, enable **Advanced mode** in your profile. [Dashboard resources](https://contributors.home-assistant.io/frontend/custom-ui/resources/#register-it)
 
-## Add the card
+## Add the full Servers & UPS card
 
 Edit the dashboard, choose **Add card → By card**, and search for **Servers & UPS**. Select your entities in the editor.
 

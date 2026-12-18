@@ -17,6 +17,14 @@ const threshold = (name, label, unit) => ({
 const section = (name, title, schema) => ({ type: "expandable", name, title, flatten: true, schema });
 
 export const serverIds = ["server_1", "server_2"];
+export const upsFields = [
+  entity("solar_power", "Solar input power"),
+  entity("grid_power", "Grid input power"),
+  entity("battery_soc", "Battery charge percentage"),
+  entity("battery_power", "Battery power", "sensor", "Use a signed power sensor that reports both charging and discharging."),
+  checkbox("battery_negative_charges", "Negative battery power means charging"),
+];
+
 export const schema = [
   ...serverIds.map((id, index) => section(id, `Server ${index + 1}`, [
     text(`${id}_name`, "Display name"),
@@ -26,11 +34,7 @@ export const schema = [
   ])),
   section("ups", "Cupboard and UPS", [
     temperatureEntity("cupboard_temperature", "Cupboard temperature"),
-    entity("solar_power", "Solar input power"),
-    entity("grid_power", "Grid input power"),
-    entity("battery_soc", "Battery charge percentage"),
-    entity("battery_power", "Battery power", "sensor", "Use a signed power sensor that reports both charging and discharging."),
-    checkbox("battery_negative_charges", "Negative battery power means charging"),
+    ...upsFields,
   ]),
   section("controls", "UPS controls", [
     entity("grid_switch", "Grid connection switch", ["switch", "input_boolean"], "Choose the switch or helper that controls AC input."),

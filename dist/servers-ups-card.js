@@ -1,8 +1,8 @@
-import { styles } from "./servers-ups-styles.js";
+import { styles, compactStyles } from "./servers-ups-styles.js?v=1.1.0";
 import {
   configWithDefaults, currentSettings, entityKeys, equalNumbers, fieldByName, level, numberFormat,
-  numeric, percentage, powerReading, schema, serverIds, stepCurrent, switchState, temperature, watts,
-} from "./servers-ups-model.js?v=1.0.2";
+  numeric, percentage, powerReading, schema, serverIds, stepCurrent, switchState, temperature, upsFields, watts,
+} from "./servers-ups-model.js?v=1.1.0";
 
 const tag = "servers-ups-card";
 const artwork = new URL("./server-cupboard.webp", import.meta.url).href;
@@ -26,6 +26,38 @@ const server = (id, index) => `<section class="server ${id}" aria-label="Server 
 </section>`;
 
 const sources = [["solar_power", "Solar input", "mdi:solar-power"], ["grid_power", "Grid input", "mdi:transmission-tower"]];
+const upsKeys = upsFields.filter((field) => field.selector.entity).map((field) => field.name);
+const sourceButtons = sources.map(([key, label, icon]) => `<button type="button" class="source ${key}" data-reading="${key}" disabled>
+  <ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${label}</span><strong data-value>—</strong>
+</button>`).join("");
+const batteryDisplay = `
+  <section class="ups" aria-label="UPS battery">
+    <div class="battery-charge">
+      ${reading("battery_soc", "Battery")}
+      <div class="meter" aria-hidden="true"><span></span></div>
+    </div>
+    <button type="button" class="battery-power reading" data-reading="battery_power" disabled>
+      <span data-direction>Battery power</span><strong data-value>—</strong>
+    </button>
+  </section>`;
+
+const compactTemplate = document.createElement("template");
+compactTemplate.innerHTML = `
+  <style>${styles}${compactStyles}</style>
+  <ha-card aria-label="UPS power flow">
+    <div class="scene">
+      <div class="inputs">${sourceButtons}</div>
+      <svg class="flows" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wire solar" data-flow="solar" d="M0 27H19Q30 27 34 33L41 44Q45 50 56 50H95M80 46L95 50L80 54"/>
+        <path class="wire grid" data-flow="grid" d="M0 93H19Q30 93 34 87L41 76Q45 70 56 70H95M80 66L95 70L80 74"/>
+      </svg>
+      <div class="unit">
+        <img class="artwork" src="${artwork}" width="1122" height="1402" alt="" decoding="async">
+        <h2>UPS</h2>
+        ${batteryDisplay}
+      </div>
+    </div>
+  </ha-card>`;
 
 const template = document.createElement("template");
 template.innerHTML = `
@@ -46,19 +78,9 @@ template.innerHTML = `
         <path class="wire output" data-flow="server_1" d="M600 854q0-16-18-16H468q-17 0-17-17m-7 5 7-8 7 8"/>
         <path class="wire output" data-flow="server_2" d="M600 854q0-16 18-16h169q17 0 17-17m-7 5 7-8 7 8"/>
       </svg>
-      ${sources.map(([key, label, icon]) => `<button type="button" class="source ${key}" data-reading="${key}" disabled>
-        <ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${label}</span><strong data-value>—</strong>
-      </button>`).join("")}
+      ${sourceButtons}
       ${serverIds.map(server).join("")}
-      <section class="ups" aria-label="UPS battery">
-        <div class="battery-charge">
-          ${reading("battery_soc", "Battery")}
-          <div class="meter" aria-hidden="true"><span></span></div>
-        </div>
-        <button type="button" class="battery-power reading" data-reading="battery_power" disabled>
-          <span data-direction>Battery power</span><strong data-value>—</strong>
-        </button>
-      </section>
+      ${batteryDisplay}
     </div>
     <section class="controls" aria-label="UPS controls">
       ${controlKeys.map((key) => `<button type="button" class="control" data-control="${key}"
@@ -92,6 +114,7 @@ function setText(element, text) {
 }
 
 class ServersUpsCard extends HTMLElement {
+  static compact = false;
   #hass;
   #config = configWithDefaults({});
   #state = {};
@@ -109,7 +132,7 @@ class ServersUpsCard extends HTMLElement {
 
   static getConfigForm() {
     return {
-      schema,
+      schema: this.compact ? upsFields : schema,
       computeLabel: ({ name }) => fieldByName.get(name)?.label,
       computeHelper: ({ name }) => fieldByName.get(name)?.helper,
     };
@@ -118,13 +141,17 @@ class ServersUpsCard extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    root.append(template.content.cloneNode(true));
+    const layout = this.constructor.compact ? compactTemplate : template;
+    root.append(layout.content.cloneNode(true));
     this.#readings = Object.fromEntries(Array.from(root.querySelectorAll("[data-reading]"), (button) => {
       const key = button.dataset.reading;
       button.addEventListener("click", () => this.#moreInfo(key));
       return [key, { button, value: button.querySelector("[data-value]") }];
     }));
     this.#flow = Object.fromEntries(Array.from(root.querySelectorAll("[data-flow]"), (wire) => [wire.dataset.flow, wire]));
+    this.#chargeFill = root.querySelector(".meter span");
+    this.#direction = root.querySelector("[data-direction]");
+    if (this.constructor.compact) return;
     this.#servers = serverIds.map((id) => {
       const tower = root.querySelector(`.${id}`);
       return { id, tower, name: tower.querySelector("h3"), light: tower.querySelector(".power-light") };
@@ -134,8 +161,6 @@ class ServersUpsCard extends HTMLElement {
       button.addEventListener("click", () => this.#activateControl(key));
       return [key, { button, title: button.querySelector("[data-title]"), icon: button.querySelector("ha-icon"), state: button.querySelector("[data-state]") }];
     }));
-    this.#chargeFill = root.querySelector(".meter span");
-    this.#direction = root.querySelector("[data-direction]");
     this.#error = root.querySelector(".control-error");
     const element = root.querySelector("dialog");
     const form = element.querySelector("form");
@@ -156,6 +181,12 @@ class ServersUpsCard extends HTMLElement {
   }
 
   setConfig(config) {
+    if (this.constructor.compact) {
+      const settings = Object.fromEntries(upsFields.map(({ name }) => [name, config[name]]));
+      this.#config = configWithDefaults(settings);
+      this.#update(true);
+      return;
+    }
     const next = configWithDefaults(config);
     for (const key of controlKeys) {
       if (next[key] === this.#config[key]) continue;
@@ -177,6 +208,7 @@ class ServersUpsCard extends HTMLElement {
   getCardSize() { return 12; }
 
   disconnectedCallback() {
+    if (this.constructor.compact) return;
     for (const key of this.#pending.keys()) this.#clearPending(key);
     if (this.#dialog.element.open) this.#dialog.element.close();
     if (this.#format) this.#renderControls();
@@ -191,13 +223,15 @@ class ServersUpsCard extends HTMLElement {
     }
     const states = this.#hass?.states;
     const changed = new Set();
-    for (const key of entityKeys) {
+    for (const key of this.constructor.compact ? upsKeys : entityKeys) {
       const state = states?.[this.#config[key]];
       if (force || this.#state[key] !== state) changed.add(key);
       this.#state[key] = state;
     }
     if (!changed.size) return;
-    if (force || [...changed].some((key) => !controlKeys.includes(key))) this.#renderReadings();
+    if (upsKeys.some((key) => changed.has(key))) this.#renderUps();
+    if (this.constructor.compact) return;
+    if ([...changed].some((key) => !controlKeys.includes(key) && !upsKeys.includes(key))) this.#renderServers();
     if (force || controlKeys.some((key) => changed.has(key))) {
       for (const key of controlKeys) {
         if (changed.has(key)) this.#completeIfConfirmed(key);
@@ -223,7 +257,7 @@ class ServersUpsCard extends HTMLElement {
     return this.#config[key] ? switchState(this.#state[key]) : true;
   }
 
-  #renderReadings() {
+  #renderServers() {
     const config = this.#config;
     const format = this.#format;
     this.#showTemperature("cupboard_temperature", config.cupboard_warm, config.cupboard_hot);
@@ -244,7 +278,11 @@ class ServersUpsCard extends HTMLElement {
       this.#showTemperature(`${id}_temperature`, config.temperature_warm, config.temperature_hot);
     }
     this.#flow.output.classList.toggle("active", serverIds.some((id) => this.#serverPower(id) === true));
+  }
 
+  #renderUps() {
+    const config = this.#config;
+    const format = this.#format;
     for (const [source, key] of [["solar", "solar_power"], ["grid", "grid_power"]]) {
       const value = watts(this.#state[key]);
       const input = value === null ? null : Math.max(0, value);
@@ -396,10 +434,26 @@ class ServersUpsCard extends HTMLElement {
   }
 }
 
+class UpsPowerFlowCard extends ServersUpsCard {
+  static compact = true;
+
+  getGridOptions() { return { columns: 12, min_columns: 6, max_columns: 12 }; }
+  getCardSize() { return 3; }
+}
+
 if (!customElements.get(tag)) {
   customElements.define(tag, ServersUpsCard);
   window.customCards ??= [];
   window.customCards.push({
     type: tag, name: "Servers & UPS", description: "Two servers, cupboard temperature, live UPS power flow, and configurable controls.", preview: true,
+  });
+}
+
+if (!customElements.get("ups-power-flow-card")) {
+  customElements.define("ups-power-flow-card", UpsPowerFlowCard);
+  window.customCards ??= [];
+  window.customCards.push({
+    type: "ups-power-flow-card", name: "UPS Power Flow",
+    description: "Compact solar and grid inputs, UPS battery charge and power.", preview: true,
   });
 }

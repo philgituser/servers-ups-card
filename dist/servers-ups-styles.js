@@ -285,3 +285,115 @@ export const styles = `
   dialog button:disabled { opacity: .5; }
   dialog .range { margin-top: 7px; text-align: center; }
 `;
+
+export const compactStyles = `
+  ha-card {
+    background: #070f20;
+    border: 1px solid #29374d;
+    border-radius: var(--ha-card-border-radius, 16px);
+  }
+  .scene {
+    display: grid;
+    grid-template-columns: 25% 9% 66%;
+    align-items: center;
+    margin: 0;
+    padding: 3cqi;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: radial-gradient(ellipse at 64% 52%, #172f4b, #070f20 72%);
+  }
+  .inputs {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(44px, 1fr));
+    align-self: stretch;
+    gap: 2cqi;
+  }
+  .source {
+    align-content: center;
+    width: auto;
+    line-height: 1.15;
+    gap: 3px 4px;
+    padding: 0 0 0 2cqi;
+    background: none;
+    border: none;
+    border-radius: 3px;
+    position: relative;
+    inset: auto;
+  }
+  .source::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: min(100%, 11cqi);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    border-radius: 2px;
+    background: var(--source);
+  }
+  .source span { color: var(--hardware-white); font-size: 3cqi; }
+  .source strong { font-size: 4.6cqi; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .source ha-icon { --mdc-icon-size: 3.8cqi; }
+  .flows {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    width: 112%;
+    height: 100%;
+    overflow: visible;
+  }
+  .wire { stroke-width: 1.8; }
+  .wire.active { filter: drop-shadow(0 0 3px var(--wire)); }
+  /* Frame the UPS fascia from the same cupboard image as the full card. */
+  .unit {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 898 / 427;
+    overflow: hidden;
+    border-radius: 1.6cqi;
+    background: #0a1522;
+  }
+  .unit .artwork {
+    inset: -227.4% auto auto -24.28%;
+    width: 124.94%;
+    height: 328.34%;
+    z-index: -1;
+  }
+  .unit h2 {
+    position: absolute;
+    inset: 7% 0 auto;
+    text-align: center;
+    font-size: 3.25cqi;
+    line-height: 1.1;
+    letter-spacing: .14em;
+    color: #e2edfc;
+    text-shadow: 0 1px 2px #000;
+  }
+  .ups {
+    inset: 25% 26.6% auto;
+    width: auto;
+    height: 49%;
+    grid-template-rows: 1.4fr 1fr;
+    gap: .55cqi;
+    padding: 0;
+  }
+  .ups .reading { align-self: stretch; align-items: center; }
+  .ups .reading span { font-size: 2.7cqi; letter-spacing: -.015em; }
+  .ups .reading strong { font-size: 3.4cqi; }
+  .ups [data-reading="battery_soc"] strong { font-size: 5.25cqi; }
+  .meter { height: 1.35cqi; }
+  .battery-charge { gap: .3cqi; }
+  @container (max-width: 300px) {
+    .scene { grid-template-columns: 29% 8% 63%; padding: 3cqi; }
+    .source span { font-size: 3.55cqi; }
+    .source strong { font-size: 5cqi; }
+    .source::before { width: 2px; height: 14cqi; }
+    .unit { aspect-ratio: 1.55; }
+    .ups { inset-inline: 18%; }
+    .unit .artwork { width: 165%; left: -48%; }
+    .unit h2 { font-size: 4cqi; }
+    .ups .reading span { font-size: 3.45cqi; }
+    .ups .reading strong { font-size: 4.3cqi; }
+    .ups [data-reading="battery_soc"] strong { font-size: 6.4cqi; }
+  }
+`;
